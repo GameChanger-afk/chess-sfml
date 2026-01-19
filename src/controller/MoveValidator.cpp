@@ -19,10 +19,10 @@ namespace
         if (!piece || piece->type() != PieceType::Pawn) return false;
         auto ep = board.enPassantTarget();
         if (!ep || *ep != move.to) return false;
-        int dr = move.to.row - move.from.row;
-        int dc = std::abs(move.to.col - move.from.col);
+        int rowDiff = move.to.row - move.from.row;
+        int colDiff = std::abs(move.to.col - move.from.col);
         int direction = (piece->color() == Color::White) ? -1 : 1;
-        return dc == 1 && dr == direction && board.getPiece(move.to) == nullptr;
+        return colDiff == 1 && rowDiff == direction && board.getPiece(move.to) == nullptr;
     }
 
     bool isPromotionSquare(const Piece* piece, const Position& to)
@@ -35,13 +35,17 @@ namespace
     bool canCastle(const Board& board, const Move& move, const Piece* king, const MoveValidator& validator)
     {
         if (!king || king->type() != PieceType::King) return false;
-        if (king->hasMoved()) return false;
-        if (move.from.row != move.to.row) return false;
-        int row = move.from.row;
-        int dc = move.to.col - move.from.col;
-        if (std::abs(dc) != 2) return false;
 
-        bool kingSide = dc > 0;
+        if (king->hasMoved()) return false;
+
+        if (move.from.row != move.to.row) return false;
+
+        int row = move.from.row;
+
+        int columnDelta = move.to.col - move.from.col;
+        if (std::abs(columnDelta) != 2) return false;
+
+        bool kingSide = columnDelta > 0;
         Position rookPos{ row, kingSide ? Board::SIZE - 1 : 0 };
         const Piece* rook = board.getPiece(rookPos);
         if (!rook || rook->type() != PieceType::Rook || rook->color() != king->color() || rook->hasMoved()) return false;
@@ -186,10 +190,9 @@ void MoveValidator::applyMove(Board& board, const Move& move) const
     }
     else
     {
-        board.takePiece(move.to); // normal capture
+        board.takePiece(move.to); 
     }
 
-    // set en passant target if double pawn push
     if (moving->type() == PieceType::Pawn && std::abs(move.to.row - move.from.row) == 2)
     {
         int dir = (moving->color() == Color::White) ? -1 : 1;
@@ -205,5 +208,5 @@ void MoveValidator::applyMove(Board& board, const Move& move) const
     }
 }
 
-} // namespace chess
+} 
 

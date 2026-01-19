@@ -25,5 +25,5 @@ public:
     void applyMove(Board& board, const Move& move) const;
 };
 
-} // namespace chess
+} 
 

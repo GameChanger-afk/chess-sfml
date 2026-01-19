@@ -1,5 +1,7 @@
 #include <SFML/Graphics.hpp>
 #include <memory>
+#include <unordered_map>
+#include <functional>
 #include "model/Board.hpp"
 #include "view/SFMLRenderer.hpp"
 #include "controller/GameController.hpp"
@@ -23,43 +25,52 @@ int main()
 
     GameController controller(board, std::move(white), std::move(black));
 
+    std::unordered_map<sf::Event::EventType, std::function<void(const sf::Event&)>> eventHandlers;
+
+    eventHandlers[sf::Event::Closed] = [&](const sf::Event&) {
+        window.close();
+    };
+
+    eventHandlers[sf::Event::MouseButtonPressed] = [&](const sf::Event& event) {
+        if (event.mouseButton.button == sf::Mouse::Left) {
+            controller.onMousePressed(event.mouseButton.x, event.mouseButton.y, renderer.cellSize());
+        }
+    };
+
+    eventHandlers[sf::Event::MouseMoved] = [&](const sf::Event& event) {
+        controller.onMouseMoved(event.mouseMove.x, event.mouseMove.y);
+    };
+
+    eventHandlers[sf::Event::MouseButtonReleased] = [&](const sf::Event& event) {
+        if (event.mouseButton.button == sf::Mouse::Left) {
+            controller.onMouseReleased(event.mouseButton.x, event.mouseButton.y, renderer.cellSize());
+        }
+    };
+
+    std::unordered_map<GameResult, std::string> resultTitles = {
+        {GameResult::Check, "Chess - Check!"},
+        {GameResult::Checkmate, "Chess - Checkmate!"},
+        {GameResult::Stalemate, "Chess - Stalemate!"}
+    };
+
     while (window.isOpen())
     {
         sf::Event event;
         while (window.pollEvent(event))
         {
-            if (event.type == sf::Event::Closed)
-            {
-                window.close();
-            }
-            else if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left)
-            {
-                controller.onMousePressed(event.mouseButton.x, event.mouseButton.y, renderer.cellSize());
-            }
-            else if (event.type == sf::Event::MouseMoved)
-            {
-                controller.onMouseMoved(event.mouseMove.x, event.mouseMove.y);
-            }
-            else if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left)
-            {
-                controller.onMouseReleased(event.mouseButton.x, event.mouseButton.y, renderer.cellSize());
+            auto handler = eventHandlers.find(event.type);
+            if (handler != eventHandlers.end()) {
+                handler->second(event);
             }
         }
 
-        switch (controller.gameResult())
-        {
-        case GameResult::Check:
-            window.setTitle("Chess - Check!");
-            break;
-        case GameResult::Checkmate:
-            window.setTitle("Chess - Checkmate!");
-            break;
-        case GameResult::Stalemate:
-            window.setTitle("Chess - Stalemate!");
-            break;
-        default:
-            window.setTitle(controller.currentTurn() == Turn::White ? "Chess - White to move" : "Chess - Black to move");
-            break;
+        auto result = controller.gameResult();
+        auto titleIt = resultTitles.find(result);
+        if (titleIt != resultTitles.end()) {
+            window.setTitle(titleIt->second);
+        } else {
+            window.setTitle(controller.currentTurn() == Turn::White ?
+                "Chess - White to move" : "Chess - Black to move");
         }
 
         window.clear(sf::Color(50, 50, 50));

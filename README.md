@@ -58,3 +58,9 @@ cmake --build build
 ## Лицензия
 Проект учебный; SFML распространяется по zlib/png, Stockfish — GPLv3 (см. `engines/`).
 
+
+
+
+
+
+

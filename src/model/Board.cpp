@@ -54,7 +54,6 @@ void Board::reset()
     }
     m_enPassantTarget.reset();
 
-    // Black pieces (top)
     m_grid[0][0] = std::make_unique<Rook>(Color::Black);
     m_grid[0][1] = std::make_unique<Knight>(Color::Black);
     m_grid[0][2] = std::make_unique<Bishop>(Color::Black);
@@ -68,7 +67,6 @@ void Board::reset()
         m_grid[1][c] = std::make_unique<Pawn>(Color::Black);
     }
 
-    // White pieces (bottom)
     for (int c = 0; c < SIZE; ++c)
     {
         m_grid[6][c] = std::make_unique<Pawn>(Color::White);
@@ -149,6 +147,10 @@ bool Board::isPathClear(const Position& from, const Position& to) const
 
 Position Board::findKing(Color color) const
 {
+    auto& cached = (color == Color::White) ? m_whiteKingPos : m_blackKingPos;
+    if (cached) return *cached;
+    
+    // Иначе ищем
     for (int r = 0; r < SIZE; ++r)
     {
         for (int c = 0; c < SIZE; ++c)
@@ -156,11 +158,19 @@ Position Board::findKing(Color color) const
             const Piece* piece = m_grid[r][c].get();
             if (piece && piece->type() == PieceType::King && piece->color() == color)
             {
-                return Position{ r, c };
+                Position pos{r, c};
+                cached = pos;  
+                return pos;
             }
         }
     }
-    return Position{ -1, -1 };
+    return Position{-1, -1};
+}
+
+void Board::updateKingPosition(Color color, const Position& pos)
+{
+    if (color == Color::White) m_whiteKingPos = pos;
+    else m_blackKingPos = pos;
 }
 
 } // namespace chess

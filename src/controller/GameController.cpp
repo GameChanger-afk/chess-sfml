@@ -77,7 +77,7 @@ void GameController::onMouseReleased(int mouseX, int mouseY, float cellSize)
         if ((moving->color() == Color::White && row == 0) ||
             (moving->color() == Color::Black && row == Board::SIZE - 1))
         {
-            move.promotion = PieceType::Queen; // default promotion
+            move.promotion = PieceType::Queen; 
         }
     }
 
@@ -123,6 +123,11 @@ void GameController::playAIMoveIfNeeded()
         applyMove(*move);
         switchTurn();
     }
+    else
+    {
+        std::cerr << "ERROR: AI failed to return a valid move. Game may be stuck!\n";
+  
+    }
 }
 
 GameResult GameController::evaluateResult() const
@@ -145,5 +150,5 @@ GameResult GameController::gameResult() const
     return evaluateResult();
 }
 
-} // namespace chess
+} 
 

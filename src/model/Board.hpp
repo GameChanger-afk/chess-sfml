@@ -41,7 +41,12 @@ private:
     using Grid = std::array<std::array<std::unique_ptr<Piece>, SIZE>, SIZE>;
     Grid m_grid;
     std::optional<Position> m_enPassantTarget;
+
+    mutable std::optional<Position> m_whiteKingPos;
+    mutable std::optional<Position> m_blackKingPos;
+
+    void updateKingPosition(Color color, const Position& pos);
 };
 
-} // namespace chess
+} 
 

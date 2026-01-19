@@ -22,26 +22,31 @@ Pawn::Pawn(Color color)
 {
 }
 
+bool Pawn::canAttack(const Board&, const Position& from, const Position& to) const
+{
+    int direction = (m_color == Color::White) ? -1 : 1;
+    int rowDiff = to.row - from.row;
+    int colDiff = std::abs(to.col - from.col);
+    return colDiff == 1 && rowDiff == direction;
+}
+
 bool Pawn::canMove(const Board& board, const Position& from, const Position& to) const
 {
     int direction = (m_color == Color::White) ? -1 : 1;
     int startRow = (m_color == Color::White) ? 6 : 1;
-    int dr = to.row - from.row;
-    int dc = std::abs(to.col - from.col);
+    int rowDiff = to.row - from.row;
+    int colDiff = std::abs(to.col - from.col);
 
-    // forward one
-    if (dc == 0 && dr == direction && board.isEmpty(to))
+    if (colDiff == 0 && rowDiff == direction && board.isEmpty(to))
         return true;
 
-    // forward two from start
-    if (dc == 0 && dr == 2 * direction && from.row == startRow && !hasMoved())
+    if (colDiff == 0 && rowDiff == 2 * direction && from.row == startRow && !hasMoved())
     {
         Position between{ from.row + direction, from.col };
         return board.isEmpty(to) && board.isEmpty(between);
     }
 
-    // capture
-    if (dc == 1 && dr == direction)
+    if (colDiff == 1 && rowDiff == direction)
     {
         const Piece* target = board.getPiece(to);
         if (target && target->color() != m_color) return true;
@@ -50,14 +55,6 @@ bool Pawn::canMove(const Board& board, const Position& from, const Position& to)
     }
 
     return false;
-}
-
-bool Pawn::canAttack(const Board&, const Position& from, const Position& to) const
-{
-    int direction = (m_color == Color::White) ? -1 : 1;
-    int dr = to.row - from.row;
-    int dc = std::abs(to.col - from.col);
-    return dc == 1 && dr == direction;
 }
 
 std::unique_ptr<Piece> Pawn::clone() const

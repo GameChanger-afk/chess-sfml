@@ -6,6 +6,9 @@ namespace chess
 
 namespace
 {
+    const sf::Color BOARD_LIGHT_COLOR(240, 217, 181);
+    const sf::Color BOARD_DARK_COLOR(181, 136, 99);
+    
     std::string textureKey(const Piece* piece)
     {
         if (!piece) return {};
@@ -28,8 +31,8 @@ namespace
 SFMLRenderer::SFMLRenderer(unsigned int windowSize, const std::string& assetsPath)
     : m_windowSize(windowSize)
     , m_cellSize(static_cast<float>(windowSize) / Board::SIZE)
-    , m_lightColor(240, 217, 181)
-    , m_darkColor(181, 136, 99)
+    , m_lightColor(BOARD_LIGHT_COLOR)
+    , m_darkColor(BOARD_DARK_COLOR)
 {
     const char* names[] = { "wP","wN","wB","wR","wQ","wK","bP","bN","bB","bR","bQ","bK" };
     for (auto key : names)
@@ -74,7 +77,7 @@ void SFMLRenderer::draw(sf::RenderWindow& window, const Board& board, const std:
         for (int col = 0; col < Board::SIZE; ++col)
         {
             Position pos{ row, col };
-            if (pos == draggedPos) continue; // skip dragged piece to draw on top
+            if (pos == draggedPos) continue; 
 
             const Piece* piece = board.getPiece(pos);
             const sf::Texture* tex = textureFor(piece);
@@ -104,5 +107,5 @@ void SFMLRenderer::drawDragged(sf::RenderWindow& window, const std::optional<Dra
     window.draw(sprite);
 }
 
-} // namespace chess
+} 
 

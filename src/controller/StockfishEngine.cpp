@@ -129,5 +129,5 @@ std::string StockfishEngine::getBestMove(const std::vector<std::string>& history
     }
 }
 
-} // namespace chess
+} 
 
